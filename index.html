@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitPulse — lfdev</title>
+  <style>
+    :root {
+      --bg-main: #070911;
+      --panel-bg: #101524;
+      --card-bg: #182036;
+      --border: rgba(255, 255, 255, 0.12);
+      --work: #f97316;
+      --rest: #10b981;
+      --cyan: #38bdf8;
+      --purple: #8b5cf6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b1836, var(--bg-main) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(16, 21, 36, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      color: var(--work);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .dev-tag {
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #c4b5fd;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    select, input {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .container {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 18px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Visor HIIT */
+    .hiit-stage {
+      background: #090d18;
+      border: 2px solid var(--work);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .hiit-stage.rest-mode {
+      border-color: var(--rest);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .phase-label {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--work);
+    }
+
+    .hiit-stage.rest-mode .phase-label {
+      color: var(--rest);
+    }
+
+    .big-clock {
+      font-size: 4.4rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+      letter-spacing: 2px;
+    }
+
+    .round-info {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .field-group input {
+      width: 100%;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      background: var(--work);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 11px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      flex: 0.45;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Calculadora IMC & Hidratação */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .result-box {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>🔥 FitPulse</h1>
+      <span class="dev-tag">lfdev</span>
+    </div>
+
+    <select id="lang-select" aria-label="Idioma">
+      <option value="pt-BR">🇧🇷 PT-BR</option>
+      <option value="pt-PT">🇵🇹 PT-PT</option>
+      <option value="en-US">🇺🇸 EN-US</option>
+      <option value="en-GB">🇬🇧 EN-GB</option>
+      <option value="de">🇩🇪 DE</option>
+    </select>
+  </header>
+
+  <main class="container">
+    <!-- TREINADOR INTERVALADO HIIT -->
+    <section class="card">
+      <h2 id="lbl-hiit-title" style="font-size:1.05rem; color:var(--cyan);">⏱️ Treino Intervalado (HIIT / Tabata)</h2>
+
+      <div class="hiit-stage" id="hiit-stage">
+        <div class="phase-label" id="phase-label">PRONTO PARA TREINAR</div>
+        <div class="big-clock" id="big-clock">00:30</div>
+        <div class="round-info" id="round-info">Série 1 de 8</div>
+      </div>
+
+      <div class="config-grid">
+        <div class="field-group">
+          <label for="inp-work" id="lbl-work">Treino (seg)</label>
+          <input type="number" id="inp-work" min="5" max="300" value="30">
+        </div>
+        <div class="field-group">
+          <label for="inp-rest" id="lbl-rest">Descanso (seg)</label>
+          <input type="number" id="inp-rest" min="5" max="300" value="15">
+        </div>
+        <div class="field-group">
+          <label for="inp-rounds" id="lbl-rounds">Séries</label>
+          <input type="number" id="inp-rounds" min="1" max="30" value="8">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btn-start" class="btn">▶ INICIAR TREINO</button>
+        <button type="button" id="btn-reset" class="btn btn-secondary">↺</button>
+      </div>
+    </section>
+
+    <!-- MÉTRICAS CORPORAIS & HIDRATAÇÃO -->
+    <section class="card">
+      <h2 id="lbl-metrics-title" style="font-size:1.05rem; color:var(--cyan);">📊 Métricas &amp; Hidratação Diária</h2>
+
+      <div class="calc-grid">
+        <div class="field-group">
+          <label for="inp-weight" id="lbl-weight">Peso (kg)</label>
+          <input type="number" id="inp-weight" min="30" max="250" value="72">
+        </div>
+        <div class="field-group">
+          <label for="inp-height" id="lbl-height">Altura (cm)</label>
+          <input type="number" id="inp-height" min="120" max="230" value="175">
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-line">
+          <span id="lbl-bmi">Índice de Massa Corporal (IMC):</span>
+          <strong id="val-bmi" style="color:var(--cyan);">23.5</strong>
+        </div>
+        <div class="result-line">
+          <span id="lbl-bmi-cat">Classificação:</span>
+          <strong id="val-bmi-cat" style="color:var(--rest);">Peso Normal</strong>
+        </div>
+        <div class="result-line">
+          <span id="lbl-water">Meta Diária de Água:</span>
+          <strong id="val-water" style="color:var(--work);">2.52 L</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>lfdev • HIIT Interval Timer &amp; Fitness Metrics • 100% Offline</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      'pt-BR': {
+        pageTitle: 'FitPulse — lfdev',
+        hiitTitle: '⏱️ Treino Intervalado (HIIT / Tabata)',
+        ready: 'PRONTO PARA TREINAR',
+        workPhase: '🔥 TREINO INTENSO!',
+        restPhase: '💚 DESCANSO',
+        donePhase: '🏆 TREINO CONCLUÍDO!',
+        roundText: (c, t) => `Série ${c} de ${t}`,
+        workLbl: 'Treino (seg)',
+        restLbl: 'Descanso (seg)',
+        roundsLbl: 'Séries',
+        startBtn: '▶ INICIAR TREINO',
+        pauseBtn: '⏸ PAUSAR',
+        metricsTitle: '📊 Métricas & Hidratação Diária',
+        weightLbl: 'Peso (kg)',
+        heightLbl: 'Altura (cm)',
+        bmiLbl: 'Índice de Massa Corporal (IMC):',
+        catLbl: 'Classificação:',
+        waterLbl: 'Meta Diária de Água:',
+        underweight: 'Abaixo do peso',
+        normal: 'Peso Normal',
+        overweight: 'Sobrepeso',
+        obese: 'Obesidade'
+      },
+      'pt-PT': {
+        pageTitle: 'FitPulse — lfdev',
+        hiitTitle: '⏱️ Treino Intervalado (HIIT / Tabata)',
+        ready: 'PRONTO PARA TREINAR',
+        workPhase: '🔥 TREINO INTENSO!',
+        restPhase: '💚 DESCANSO',
+        donePhase: '🏆 TREINO CONCLUÍDO!',
+        roundText: (c, t) => `Série ${c} de ${t}`,
+        workLbl: 'Treino (seg)',
+        restLbl: 'Descanso (seg)',
+        roundsLbl: 'Séries',
+        startBtn: '▶ INICIAR TREINO',
+        pauseBtn: '⏸ PAUSAR',
+        metricsTitle: '📊 Métricas & Hidratação Diária',
+        weightLbl: 'Peso (kg)',
+        heightLbl: 'Altura (cm)',
+        bmiLbl: 'Índice de Massa Corporal (IMC):',
+        catLbl: 'Classificação:',
+        waterLbl: 'Meta Diária de Água:',
+        underweight: 'Abaixo do peso',
+        normal: 'Peso Normal',
+        overweight: 'Excesso de peso',
+        obese: 'Obesidade'
+      },
+      'en-US': {
+        pageTitle: 'FitPulse — lfdev',
+        hiitTitle: '⏱️ Interval Timer (HIIT / Tabata)',
+        ready: 'READY TO TRAIN',
+        workPhase: '🔥 HIGH INTENSITY!',
+        restPhase: '💚 REST & RECOVER',
+        donePhase: '🏆 WORKOUT COMPLETE!',
+        roundText: (c, t) => `Round ${c} of ${t}`,
+        workLbl: 'Work (sec)',
+        restLbl: 'Rest (sec)',
+        roundsLbl: 'Rounds',
+        startBtn: '▶ START WORKOUT',
+        pauseBtn: '⏸ PAUSE',
+        metricsTitle: '📊 Body Metrics & Hydration',
+        weightLbl: 'Weight (kg)',
+        heightLbl: 'Height (cm)',
+        bmiLbl: 'Body Mass Index (BMI):',
+        catLbl: 'Category:',
+        waterLbl: 'Daily Water Goal:',
+        underweight: 'Underweight',
+        normal: 'Normal Weight',
+        overweight: 'Overweight',
+        obese: 'Obesity'
+      },
+      'en-GB': {
+        pageTitle: 'FitPulse — lfdev',
+        hiitTitle: '⏱️ Interval Timer (HIIT / Tabata)',
+        ready: 'READY TO TRAIN',
+        workPhase: '🔥 HIGH INTENSITY!',
+        restPhase: '💚 REST & RECOVER',
+        donePhase: '🏆 WORKOUT COMPLETE!',
+        roundText: (c, t) => `Round ${c} of ${t}`,
+        workLbl: 'Work (sec)',
+        restLbl: 'Rest (sec)',
+        roundsLbl: 'Rounds',
+        startBtn: '▶ START WORKOUT',
+        pauseBtn: '⏸ PAUSE',
+        metricsTitle: '📊 Body Metrics & Hydration',
+        weightLbl: 'Weight (kg)',
+        heightLbl: 'Height (cm)',
+        bmiLbl: 'Body Mass Index (BMI):',
+        catLbl: 'Category:',
+        waterLbl: 'Daily Water Goal:',
+        underweight: 'Underweight',
+        normal: 'Normal Weight',
+        overweight: 'Overweight',
+        obese: 'Obesity'
+      },
+      'de': {
+        pageTitle: 'FitPulse — lfdev',
+        hiitTitle: '⏱️ Intervall-Timer (HIIT / Tabata)',
+        ready: 'BEREIT ZUM TRAINING',
+        workPhase: '🔥 INTENSIV-PHASE!',
+        restPhase: '💚 PAUSE',
+        donePhase: '🏆 TRAINING BEENDET!',
+        roundText: (c, t) => `Runde ${c} von ${t}`,
+        workLbl: 'Belastung (Sek)',
+        restLbl: 'Pause (Sek)',
+        roundsLbl: 'Runden',
+        startBtn: '▶ TRAINING STARTEN',
+        pauseBtn: '⏸ PAUSE',
+        metricsTitle: '📊 Körperwerte & Wasserbedarf',
+        weightLbl: 'Gewicht (kg)',
+        heightLbl: 'Größe (cm)',
+        bmiLbl: 'Body-Mass-Index (BMI):',
+        catLbl: 'Einstufung:',
+        waterLbl: 'Täglicher Wasserbedarf:',
+        underweight: 'Untergewicht',
+        normal: 'Normalgewicht',
+        overweight: 'Übergewicht',
+        obese: 'Adipositas'
+      }
+    };
+
+    const langSelect = document.getElementById('lang-select');
+    const hiitStage = document.getElementById('hiit-stage');
+    const phaseLabel = document.getElementById('phase-label');
+    const bigClock = document.getElementById('big-clock');
+    const roundInfo = document.getElementById('round-info');
+    const btnStart = document.getElementById('btn-start');
+
+    const inpWork = document.getElementById('inp-work');
+    const inpRest = document.getElementById('inp-rest');
+    const inpRounds = document.getElementById('inp-rounds');
+
+    let audioCtx = null;
+    function beep(freq = 660, duration = 0.18) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    let isRunning = false;
+    let isRest = false;
+    let currentRound = 1;
+    let secondsLeft = 30;
+    let timerId = null;
+
+    function t() {
+      return I18N[langSelect.value] || I18N['pt-BR'];
+    }
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateHiitUI() {
+      const lang = t();
+      const totalRounds = Math.max(1, parseInt(inpRounds.value, 10) || 8);
+      bigClock.textContent = formatClock(secondsLeft);
+      roundInfo.textContent = lang.roundText(currentRound, totalRounds);
+      hiitStage.classList.toggle('rest-mode', isRest);
+    }
+
+    function resetWorkout() {
+      clearInterval(timerId);
+      timerId = null;
+      isRunning = false;
+      isRest = false;
+      currentRound = 1;
+      secondsLeft = Math.max(5, parseInt(inpWork.value, 10) || 30);
+      phaseLabel.textContent = t().ready;
+      btnStart.textContent = t().startBtn;
+      updateHiitUI();
+    }
+
+    function toggleWorkout() {
+      const lang = t();
+      if (isRunning) {
+        clearInterval(timerId);
+        timerId = null;
+        isRunning = false;
+        btnStart.textContent = lang.startBtn;
+        return;
+      }
+
+      isRunning = true;
+      btnStart.textContent = lang.pauseBtn;
+      phaseLabel.textContent = isRest ? lang.restPhase : lang.workPhase;
+      beep(880, 0.2);
+
+      timerId = setInterval(() => {
+        if (secondsLeft > 1) {
+          secondsLeft--;
+          if (secondsLeft <= 3) beep(520, 0.1);
+          updateHiitUI();
+          return;
+        }
+
+        const totalRounds = Math.max(1, parseInt(inpRounds.value, 10) || 8);
+
+        if (!isRest) {
+          if (currentRound >= totalRounds) {
+            clearInterval(timerId);
+            timerId = null;
+            isRunning = false;
+            secondsLeft = 0;
+            phaseLabel.textContent = lang.donePhase;
+            btnStart.textContent = lang.startBtn;
+            beep(1040, 0.45);
+            updateHiitUI();
+            return;
+          }
+          isRest = true;
+          secondsLeft = Math.max(5, parseInt(inpRest.value, 10) || 15);
+          phaseLabel.textContent = lang.restPhase;
+          beep(440, 0.25);
+        } else {
+          isRest = false;
+          currentRound++;
+          secondsLeft = Math.max(5, parseInt(inpWork.value, 10) || 30);
+          phaseLabel.textContent = lang.workPhase;
+          beep(880, 0.25);
+        }
+        updateHiitUI();
+      }, 1000);
+    }
+
+    function calculateMetrics() {
+      const lang = t();
+      const weight = parseFloat(document.getElementById('inp-weight').value) || 70;
+      const heightCm = parseFloat(document.getElementById('inp-height').value) || 175;
+      const heightM = heightCm / 100;
+
+      const bmi = weight / (heightM * heightM);
+      document.getElementById('val-bmi').textContent = bmi.toFixed(1);
+
+      const catEl = document.getElementById('val-bmi-cat');
+      if (bmi < 18.5) {
+        catEl.textContent = lang.underweight;
+        catEl.style.color = '#38bdf8';
+      } else if (bmi < 25) {
+        catEl.textContent = lang.normal;
+        catEl.style.color = '#10b981';
+      } else if (bmi < 30) {
+        catEl.textContent = lang.overweight;
+        catEl.style.color = '#fbbf24';
+      } else {
+        catEl.textContent = lang.obese;
+        catEl.style.color = '#ef4444';
+      }
+
+      const waterLiters = (weight * 0.035).toFixed(2);
+      document.getElementById('val-water').textContent = `${waterLiters} L`;
+    }
+
+    function applyTranslations() {
+      const lang = t();
+      document.documentElement.lang = langSelect.value;
+      document.title = lang.pageTitle;
+      document.getElementById('lbl-hiit-title').textContent = lang.hiitTitle;
+      document.getElementById('lbl-work').textContent = lang.workLbl;
+      document.getElementById('lbl-rest').textContent = lang.restLbl;
+      document.getElementById('lbl-rounds').textContent = lang.roundsLbl;
+      btnStart.textContent = isRunning ? lang.pauseBtn : lang.startBtn;
+      if (!isRunning && secondsLeft > 0) phaseLabel.textContent = lang.ready;
+
+      document.getElementById('lbl-metrics-title').textContent = lang.metricsTitle;
+      document.getElementById('lbl-weight').textContent = lang.weightLbl;
+      document.getElementById('lbl-height').textContent = lang.heightLbl;
+      document.getElementById('lbl-bmi').textContent = lang.bmiLbl;
+      document.getElementById('lbl-bmi-cat').textContent = lang.catLbl;
+      document.getElementById('lbl-water').textContent = lang.waterLbl;
+
+      updateHiitUI();
+      calculateMetrics();
+    }
+
+    btnStart.addEventListener('click', toggleWorkout);
+    document.getElementById('btn-reset').addEventListener('click', resetWorkout);
+    [inpWork, inpRest, inpRounds].forEach(el => el.addEventListener('change', resetWorkout));
+    ['inp-weight', 'inp-height'].forEach(id => document.getElementById(id).addEventListener('input', calculateMetrics));
+    langSelect.addEventListener('change', applyTranslations);
+
+    resetWorkout();
+    calculateMetrics();
+  </script>
+</body>
+</html>
